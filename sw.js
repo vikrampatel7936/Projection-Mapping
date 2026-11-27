@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumaprism-v1';
+const CACHE_NAME = 'lumaprism-v2';
 const APP_SHELL = [
   './',
   './index.html',
