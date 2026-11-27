@@ -21,6 +21,7 @@
       this.bc = null;
       this.ws = null;
       this.wsConnected = false;
+      this._everOpened = false;
       this.peers = [];
       this.listeners = new Set();
       this._reconnectTimer = null;
@@ -68,6 +69,7 @@
         this.ws = ws;
         ws.onopen = () => {
           this.wsConnected = true;
+          this._everOpened = true;
           this._sendWs({
             type: 'hello',
             role: this.role,
@@ -92,8 +94,10 @@
           if (wasConnected) {
             this._emit({ type: 'sync:status', wsConnected: false });
           }
-          clearTimeout(this._reconnectTimer);
-          this._reconnectTimer = setTimeout(() => this._initWebSocket(), 3500);
+          if (this._everOpened) {
+            clearTimeout(this._reconnectTimer);
+            this._reconnectTimer = setTimeout(() => this._initWebSocket(), 3500);
+          }
         };
         ws.onerror = () => {
           // Quietly handled; static servers or file:// simply use BroadcastChannel

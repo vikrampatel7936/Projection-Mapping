@@ -131,9 +131,12 @@
       if (vw < 10 || vh < 10) return;
 
       const isSolo = document.body.classList.contains('projector-solo-mode');
-      const pad = isSolo ? 0 : 24;
-      const availW = Math.max(40, vw - pad * 2);
-      const availH = Math.max(40, vh - pad * 2);
+      const isCompact = vw < 540 || vh < 520;
+      const sidePad = isSolo ? 0 : (isCompact ? 8 : 22);
+      const topPad = isSolo ? 0 : (isCompact ? 42 : 48);
+      const botPad = isSolo ? 0 : (isCompact ? 8 : 16);
+      const availW = Math.max(40, vw - sidePad * 2);
+      const availH = Math.max(40, vh - topPad - botPad);
 
       const preset = stateMgr.state.output.aspectPreset || '16:9';
       let targetAspect = ASPECT_MAP[preset];
@@ -152,6 +155,7 @@
 
       stageFrame.style.width = `${Math.round(frameW)}px`;
       stageFrame.style.height = `${Math.round(frameH)}px`;
+      stageFrame.style.marginTop = isSolo ? '0px' : `${Math.round((topPad - botPad) * 0.5)}px`;
       if (isSolo) {
         stageFrame.style.transform = 'none';
       } else {
@@ -170,11 +174,18 @@
 
       const aspectLabel = document.getElementById('stage-aspect-label');
       const zoomLabel = document.getElementById('stage-zoom-label');
-      if (aspectLabel) aspectLabel.textContent = preset === 'auto' ? 'Auto Fill' : `${preset} Projector`;
+      if (aspectLabel) {
+        if (preset === 'auto') aspectLabel.textContent = 'Fill';
+        else aspectLabel.textContent = vw < 540 ? preset : `${preset} Projector`;
+      }
       if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
     }
 
     window.addEventListener('resize', layoutStage);
+    window.addEventListener('orientationchange', () => setTimeout(layoutStage, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', layoutStage);
+    }
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(layoutStage).observe(stageViewport);
     }
@@ -1262,8 +1273,9 @@
           </div>
 
           <div class="section-card">
-            <div class="section-title">Project Backup &amp; Export</div>
+            <div class="section-title">Output Window &amp; Backup</div>
             <div class="seg-row">
+              <button class="btn btn-sm btn-magenta" id="btn-proj-open-win">⧉ Projector Window</button>
               <button class="btn btn-sm" id="btn-export-proj">⬇ Export JSON</button>
               <label class="btn btn-sm" style="cursor:pointer;">
                 ⬆ Import JSON
@@ -1273,6 +1285,10 @@
             </div>
           </div>
         `;
+
+        projEl.querySelector('#btn-proj-open-win').addEventListener('click', () => {
+          document.getElementById('btn-launch-projector').click();
+        });
 
         projEl.querySelectorAll('[data-aspect]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1393,9 +1409,32 @@
     // Mobile bottom sheet tabs
     const panelLeft = document.getElementById('panel-left');
     const panelRight = document.getElementById('panel-right');
+    function closeMobileSheets() {
+      panelLeft.classList.remove('mobile-open');
+      panelRight.classList.remove('mobile-open');
+      document.querySelectorAll('[data-mobile-pane]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mobilePane === 'stage');
+      });
+    }
+
+    document.querySelectorAll('[data-close-sheets]').forEach((btn) => {
+      btn.addEventListener('click', closeMobileSheets);
+    });
+
+    stageViewport.addEventListener('pointerdown', () => {
+      if (panelLeft.classList.contains('mobile-open') || panelRight.classList.contains('mobile-open')) {
+        closeMobileSheets();
+      }
+    });
+
     document.querySelectorAll('[data-mobile-pane]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pane = btn.dataset.mobilePane;
+        const wasActive = btn.classList.contains('active') && pane !== 'stage';
+        if (wasActive || pane === 'stage') {
+          closeMobileSheets();
+          return;
+        }
         document.querySelectorAll('[data-mobile-pane]').forEach((b) => b.classList.toggle('active', b === btn));
         panelLeft.classList.remove('mobile-open');
         panelRight.classList.remove('mobile-open');
@@ -1696,13 +1735,15 @@
           `;
         }).join('');
       } catch (_) {
-        const fallbackUrl = `${location.origin}/?room=${room}`;
+        const basePageUrl = location.href.split('?')[0].replace(/index\.html$/i, '');
+        const sep = basePageUrl.endsWith('/') ? '' : '/';
+        const fallbackUrl = `${basePageUrl}${sep}?room=${room}`;
         const svg = global.PrismQR ? global.PrismQR.toSvg(fallbackUrl, 168) : '';
         container.innerHTML = `
           <div class="qr-card" style="grid-column:1/-1;">
             <div class="qr-box">${svg}</div>
             <div class="qr-url">${escapeHtml(fallbackUrl)}</div>
-            <div style="font-size:11px; color:var(--text-secondary);">Run <code>node server.js</code> for live WebSocket sync across devices.</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Static hosting works directly on this device. For cross-device Wi-Fi sync, run <code>node server.js</code> on a PC/Laptop.</div>
           </div>
         `;
       }
