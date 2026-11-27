@@ -31,6 +31,7 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
+  max-width: 100vw;
   height: 100%;
   height: 100dvh;
   overflow: hidden;
@@ -40,6 +41,7 @@ html, body {
   font-size: 13px;
   user-select: none;
   -webkit-user-select: none;
+  overscroll-behavior: none;
 }
 
 /* Ambient frosted-glass studio backdrop (hidden in Pure Projector Mode) */
@@ -117,22 +119,27 @@ html, body {
   position: relative;
   z-index: 1;
   width: 100%;
+  max-width: 100vw;
   height: 100%;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   gap: 10px;
+  overflow: hidden;
 }
 
 /* Top Floating Glass Bar */
 .topbar {
+  width: 100%;
+  min-width: 0;
   border-radius: var(--radius-xl);
   padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 54px;
+  gap: 8px;
+  min-height: 52px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -141,14 +148,14 @@ html, body {
 .topbar-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .brand-badge {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding: 4px 10px 4px 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
@@ -158,6 +165,7 @@ html, body {
   width: 26px;
   height: 26px;
   border-radius: 8px;
+  flex-shrink: 0;
 }
 .brand-title {
   font-weight: 700;
@@ -175,11 +183,16 @@ html, body {
   margin-top: -1px;
 }
 
+.mobile-only-inline {
+  display: none;
+}
+
 /* Workspace Grid */
 .workspace {
   display: grid;
   grid-template-columns: 288px minmax(0, 1fr) 316px;
   gap: 10px;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -187,8 +200,13 @@ html, body {
   border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+.mobile-sheet-header {
+  display: none;
 }
 
 .panel-header {
@@ -239,6 +257,7 @@ html, body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 11px 12px 16px;
   display: flex;
   flex-direction: column;
@@ -252,12 +271,18 @@ html, body {
   border-radius: 99px;
 }
 
+.media-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
+}
+
 /* Glass Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
   color: var(--text-primary);
@@ -285,8 +310,8 @@ html, body {
 }
 .btn-icon {
   padding: 6px;
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
 }
 .btn-primary {
   background: linear-gradient(135deg, rgba(78, 242, 255, 0.30), rgba(139, 125, 255, 0.34));
@@ -321,6 +346,7 @@ html, body {
   border-radius: 50%;
   background: #64748b;
   display: inline-block;
+  flex-shrink: 0;
 }
 .status-dot.online {
   background: var(--accent-emerald);
@@ -497,6 +523,7 @@ html, body {
 .stage-viewport {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   border-radius: var(--radius-xl);
   overflow: hidden;
@@ -535,16 +562,23 @@ html, body {
 .stage-badge-top {
   position: absolute;
   top: 10px;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   pointer-events: none;
   z-index: 4;
 }
 .stage-badge-top > * {
   pointer-events: auto;
+}
+.stage-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .hud-chip {
@@ -554,27 +588,40 @@ html, body {
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 /* Bottom Stage Controls (Cues + Nudge + Zoom) */
 .stage-bottom-bar {
+  width: 100%;
+  min-width: 0;
   border-radius: var(--radius-lg);
-  padding: 7px 10px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.stage-bottom-bar::-webkit-scrollbar { display: none; }
 
 .cue-strip {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.cue-strip::-webkit-scrollbar { display: none; }
+
+.bottom-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .cue-pill {
   padding: 5px 10px;
   border-radius: 999px;
@@ -585,6 +632,7 @@ html, body {
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .cue-pill.active {
   background: linear-gradient(135deg, rgba(78, 242, 255, 0.24), rgba(255, 98, 200, 0.24));
@@ -888,6 +936,7 @@ body.projector-solo-mode .solo-exit-hint.visible {
   flex-direction: column;
   gap: 8px;
   pointer-events: none;
+  max-width: calc(100vw - 24px);
 }
 .toast-item {
   padding: 9px 16px;
@@ -895,6 +944,7 @@ body.projector-solo-mode .solo-exit-hint.visible {
   font-size: 12px;
   font-weight: 600;
   color: #fff;
+  text-align: center;
   animation: toastIn 0.2s ease;
 }
 @keyframes toastIn {
@@ -910,36 +960,48 @@ body.projector-solo-mode .solo-exit-hint.visible {
 /* Responsive Tablet & Phone Layout (iPhone + Android) */
 @media (max-width: 1080px) {
   .app-shell {
-    grid-template-rows: auto 1fr auto;
-    gap: 8px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
     padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
   .topbar {
-    padding: 6px 9px;
-    min-height: 46px;
-    border-radius: 16px;
+    padding: 6px 8px;
+    min-height: 44px;
+    border-radius: 15px;
+    gap: 6px;
   }
   .brand-sub { display: none; }
   .desktop-hide-sm { display: none !important; }
+  .mobile-only-inline { display: inline; }
 
   .workspace {
     position: relative;
     display: block;
+    min-width: 0;
     min-height: 0;
+    width: 100%;
+    height: 100%;
   }
 
   .stage-column {
     width: 100%;
     height: 100%;
+    gap: 6px;
   }
 
-  /* Left & Right docks become floating Glass Bottom Sheets on mobile */
+  .stage-viewport {
+    border-radius: 18px;
+  }
+
+  /* Left & Right docks become floating Glass Bottom Sheets on mobile & tablet */
   .dock-panel {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: 62dvh;
+    margin: 0 auto;
+    max-width: 580px;
+    max-height: min(62dvh, calc(100% - 8px));
     z-index: 25;
     border-radius: 22px 22px 16px 16px;
     transform: translateY(115%);
@@ -953,25 +1015,50 @@ body.projector-solo-mode .solo-exit-hint.visible {
     pointer-events: auto;
   }
 
+  .mobile-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 8px 12px 2px;
+    flex-shrink: 0;
+  }
+  .mobile-sheet-grip {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .mobile-close-sheet {
+    position: absolute;
+    right: 10px;
+    top: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
   .mobile-nav {
     display: flex;
     align-items: center;
     justify-content: space-around;
     gap: 4px;
-    padding: 6px;
-    border-radius: 18px;
+    padding: 5px;
+    border-radius: 16px;
     z-index: 30;
+    width: 100%;
+    min-width: 0;
   }
   .mobile-nav-btn {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 7px 4px;
+    padding: 6px 2px;
     border: none;
-    border-radius: 12px;
+    border-radius: 11px;
     background: transparent;
     color: var(--text-secondary);
     font-size: 10.5px;
@@ -990,6 +1077,114 @@ body.projector-solo-mode .solo-exit-hint.visible {
   input[type="range"]::-webkit-slider-thumb {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* Narrow Phone Portrait Dynamic Optimization (iPhone SE / Android 320px-680px) */
+@media (max-width: 680px) {
+  .mobile-hide-xs { display: none !important; }
+  .topbar {
+    padding: 5px 7px;
+    min-height: 40px;
+    border-radius: 14px;
+  }
+  .topbar .btn-sm {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .brand-badge {
+    padding: 3px 6px 3px 3px;
+  }
+  .brand-logo {
+    width: 22px;
+    height: 22px;
+  }
+  .brand-title {
+    font-size: 12px;
+  }
+  .stage-badge-top {
+    top: 7px;
+    left: 7px;
+    right: 7px;
+  }
+  .hud-chip {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+  .stage-hud-actions .btn-sm {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+  .stage-bottom-bar {
+    padding: 5px 7px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+  .cue-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .btn-icon {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 11px;
+  }
+  .dock-panel {
+    max-width: none;
+    max-height: min(64dvh, calc(100% - 6px));
+  }
+  .modal-card {
+    padding: 15px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-text {
+    display: none;
+  }
+  .brand-badge {
+    padding: 3px;
+  }
+  .topbar-group {
+    gap: 4px;
+  }
+}
+
+/* Mobile Landscape Dynamic Optimization (Phones held sideways) */
+@media (max-height: 520px) and (max-width: 1024px) {
+  .app-shell {
+    gap: 4px;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .topbar {
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .stage-bottom-bar {
+    padding: 4px 8px;
+  }
+  .mobile-nav {
+    padding: 3px 6px;
+  }
+  .mobile-nav-btn {
+    flex-direction: row;
+    gap: 5px;
+    padding: 5px 4px;
+  }
+  .dock-panel {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    width: min(340px, 54vw);
+    max-height: 100%;
+    border-radius: 18px;
+    transform: translateX(115%);
+  }
+  .dock-panel.mobile-open {
+    transform: translateX(0);
   }
 }
 
