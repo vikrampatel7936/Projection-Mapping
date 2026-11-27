@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#080c19">
+  <title>LumaPrism Studio — Universal Projection Mapping</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Studio Ambient Aurora Backdrop -->
+  <div class="studio-aurora" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Floating Glass Command Bar -->
+    <header class="topbar glass-panel">
+      <div class="topbar-group">
+        <div class="brand-badge">
+          <img class="brand-logo" src="./assets/icon.svg" alt="LumaPrism">
+          <div>
+            <span class="brand-title">LumaPrism</span>
+            <span class="brand-sub">Universal Glass Mapping</span>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="btn-undo" title="Undo (Ctrl+Z)">↶ <span class="desktop-hide-sm">Undo</span></button>
+        <button class="btn btn-sm" id="btn-redo" title="Redo (Ctrl+Y)">↷ <span class="desktop-hide-sm">Redo</span></button>
+        <button class="btn btn-sm btn-active" id="btn-snap" title="Snap corners to edges and neighbors">⌖ Snap</button>
+        <button class="btn btn-sm" id="btn-calib-toggle" title="Toggle Projector Alignment Grid">⊞ Grid</button>
+      </div>
+
+      <div class="topbar-group">
+        <button class="btn btn-sm" id="btn-audio-mode" title="Audio Reactivity Mode">♫ <span id="audio-mode-label">Pulse</span></button>
+        <button class="btn btn-sm" id="btn-remote-modal" title="Pair Android / iPhone Remote via QR">
+          <span class="status-dot" id="sync-dot"></span>
+          <span>Phone Remote</span>
+          <span id="peer-badge" class="hidden"></span>
+        </button>
+        <button class="btn btn-sm btn-magenta" id="btn-launch-projector" title="Open Dedicated Projector Window (Dual Screen)">
+          ⧉ <span class="desktop-hide-sm">Projector</span> Window
+        </button>
+        <button class="btn btn-sm btn-primary" id="btn-solo-output" title="Project Fullscreen on This Device (HDMI / AirPlay / Cast)">
+          ⛶ Project Here
+        </button>
+      </div>
+    </header>
+
+    <!-- Studio Workspace -->
+    <main class="workspace">
+      <!-- Left Glass Panel: Surfaces & Media -->
+      <aside class="dock-panel glass-panel" id="panel-left">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <button class="tab-btn active" data-left-tab="surfaces">Surfaces</button>
+            <button class="tab-btn" data-left-tab="media">Media &amp; Shaders</button>
+          </div>
+        </div>
+
+        <!-- Surfaces Tab -->
+        <div class="panel-scroll" id="left-tab-surfaces">
+          <div class="section-card">
+            <div class="section-title">Add Mapping Surface</div>
+            <div class="shape-grid">
+              <button class="shape-btn" data-add-shape="quad" title="4-Corner Perspective Quad"><span>▱</span>Quad</button>
+              <button class="shape-btn" data-add-shape="mesh" title="3x3 Curved Mesh Warp"><span>⊞</span>Mesh</button>
+              <button class="shape-btn" data-add-shape="triangle" title="3-Corner Triangle"><span>△</span>Tri</button>
+              <button class="shape-btn" data-add-shape="circle" title="Perspective Circle"><span>◯</span>Circle</button>
+              <button class="shape-btn" data-add-shape="mask" title="Blackout Cutout Mask"><span>■</span>Mask</button>
+            </div>
+          </div>
+
+          <div class="section-card" style="flex:1; min-height:0;">
+            <div class="section-title">
+              <span>Layers</span>
+              <div style="display:flex; gap:4px;">
+                <button class="micro-btn" id="btn-layer-up" title="Bring Forward">↑</button>
+                <button class="micro-btn" id="btn-layer-down" title="Send Backward">↓</button>
+                <button class="micro-btn" id="btn-layer-dup" title="Duplicate">⧉</button>
+                <button class="micro-btn" id="btn-layer-del" title="Delete">✕</button>
+              </div>
+            </div>
+            <div class="layer-list" id="layer-list"></div>
+          </div>
+        </div>
+
+        <!-- Media & Shaders Tab -->
+        <div class="panel-scroll hidden" id="left-tab-media">
+          <div class="section-card">
+            <div class="section-title">Upload &amp; Live Feeds</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <label class="btn btn-primary" style="cursor:pointer;">
+                ＋ Video / Image
+                <input type="file" id="file-media-input" accept="image/*,video/*" multiple hidden>
+              </label>
+              <button class="btn" id="btn-source-text">Aa Text / Clock</button>
+              <button class="btn" id="btn-source-camera">◎ Live Camera</button>
+              <button class="btn" id="btn-source-screen">🖥 Screen Share</button>
+              <button class="btn" id="btn-source-solid">◩ Solid Gradient</button>
+              <button class="btn" id="btn-flip-cam">↻ Flip Cam</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">Built-In GPU Visuals</div>
+            <div class="preset-grid" id="shader-preset-grid"></div>
+          </div>
+
+          <div class="section-card" id="uploaded-media-section">
+            <div class="section-title">Your Media Library</div>
+            <div id="uploaded-media-list" class="layer-list">
+              <div style="color:var(--text-muted); font-size:11px; padding:4px;">No local images or videos added yet.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Interactive Stage -->
+      <section class="stage-column">
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="stage-badge-top">
+            <div class="hud-chip glass-pill">
+              <span id="stage-aspect-label">16:9 Projector</span>
+              <span>•</span>
+              <span id="stage-zoom-label">100%</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm glass-pill" id="btn-toggle-wireframes" title="Show/Hide Editor Guides">◎ Guides</button>
+              <button class="btn btn-sm glass-pill" id="btn-zoom-fit" title="Fit Stage">Fit</button>
+              <button class="btn btn-sm glass-pill" id="btn-zoom-in" title="Zoom In">+</button>
+              <button class="btn btn-sm glass-pill" id="btn-zoom-out" title="Zoom Out">−</button>
+            </div>
+          </div>
+
+          <div class="stage-frame" id="stage-frame">
+            <canvas id="gl-canvas"></canvas>
+            <canvas id="overlay-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Bottom Cues & Nudge Bar -->
+        <div class="stage-bottom-bar glass-panel">
+          <div class="cue-strip" id="cue-strip"></div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button class="btn btn-sm" id="btn-cue-save" title="Save Current Layout as New Cue">＋ Cue</button>
+            <button class="btn btn-sm" id="btn-cue-update" title="Update Selected Cue">↻ Update</button>
+            <div class="nudge-pad" title="Precision Corner / Surface Nudge">
+              <button class="btn btn-sm btn-icon" data-nudge="-1,0">←</button>
+              <button class="btn btn-sm btn-icon" data-nudge="0,-1">↑</button>
+              <button class="btn btn-sm btn-icon" data-nudge="0,1">↓</button>
+              <button class="btn btn-sm btn-icon" data-nudge="1,0">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Glass Inspector Panel -->
+      <aside class="dock-panel glass-panel" id="panel-right">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <button class="tab-btn active" data-right-tab="geom">Geometry</button>
+            <button class="tab-btn" data-right-tab="source">Source</button>
+            <button class="tab-btn" data-right-tab="fx">Edge &amp; FX</button>
+            <button class="tab-btn" data-right-tab="proj">Projector</button>
+          </div>
+        </div>
+
+        <!-- Geometry Tab -->
+        <div class="panel-scroll" id="right-tab-geom"></div>
+
+        <!-- Source Tab -->
+        <div class="panel-scroll hidden" id="right-tab-source"></div>
+
+        <!-- Edge & FX Tab -->
+        <div class="panel-scroll hidden" id="right-tab-fx"></div>
+
+        <!-- Projector Calibration & Output Tab -->
+        <div class="panel-scroll hidden" id="right-tab-proj"></div>
+      </aside>
+    </main>
+
+    <!-- Mobile Bottom Navigation Dock (iPhone / Android / Tablet) -->
+    <nav class="mobile-nav glass-panel" id="mobile-nav">
+      <button class="mobile-nav-btn active" data-mobile-pane="stage"><span>◫</span>Stage</button>
+      <button class="mobile-nav-btn" data-mobile-pane="surfaces"><span>◰</span>Surfaces</button>
+      <button class="mobile-nav-btn" data-mobile-pane="media"><span>✦</span>Media</button>
+      <button class="mobile-nav-btn" data-mobile-pane="inspect"><span>⚙</span>Inspect</button>
+      <button class="mobile-nav-btn" data-mobile-pane="proj"><span>📽</span>Projector</button>
+    </nav>
+  </div>
+
+  <!-- Exit Hint for Pure Projector Solo Mode -->
+  <div class="solo-exit-hint glass-pill" id="solo-exit-hint">
+    <span>Pure Projector Output Active • Double-tap or press Esc to return</span>
+  </div>
+
+  <!-- Phone Remote & Projector Guide Modal -->
+  <div class="modal-backdrop" id="remote-modal">
+    <div class="modal-card glass-panel">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Connect Phone Remote &amp; Any Projector</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">
+            Control corners live from iPhone / Android while your PC or Laptop drives the projector.
+          </div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-remote">✕</button>
+      </div>
+
+      <div class="section-card">
+        <div class="field-row">
+          <span class="field-label">Sync Room ID</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input class="glass-input" id="room-id-input" style="width:130px;" value="studio">
+            <button class="btn btn-sm btn-primary" id="btn-apply-room">Join</button>
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+          <strong>Works everywhere:</strong><br>
+          • <strong>PC / Laptop + HDMI/DisplayPort Projector:</strong> Click <em>Projector Window</em>, drag it to the projector display, and press Fullscreen.<br>
+          • <strong>iPhone / Android + AirPlay / Chromecast / USB-C HDMI:</strong> Tap <em>Project Here</em> for pure borderless output.<br>
+          • <strong>Phone Wireless Remote -> PC Projector:</strong> Start <code>Launch Studio.bat</code> / <code>node server.js</code> and scan the QR code below on the same Wi-Fi.
+        </div>
+      </div>
+
+      <div id="qr-container" class="qr-grid"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script defer src="./js/qr.js"></script>
+  <script defer src="./js/math.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/media.js"></script>
+  <script defer src="./js/sync.js"></script>
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/ui.js"></script>
+</body>
+</html>

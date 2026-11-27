@@ -1,0 +1,19 @@
+{
+  "name": "LumaPrism Studio — Projection Mapping",
+  "short_name": "LumaPrism",
+  "description": "Cross-platform glassmorphic projection mapping studio for PC, Laptop, Android, iOS, and any projector.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060812",
+  "theme_color": "#0b1021",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

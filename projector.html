@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>LumaPrism — Projector Output</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000000;
+      color: #f4f7ff;
+      font-family: 'SF Pro Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    .proj-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+    }
+    .proj-frame {
+      position: relative;
+      background: #000000;
+    }
+    .proj-frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .proj-hud {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .proj-hud.idle {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-10px);
+    }
+    .hud-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hud-btn-primary {
+      background: linear-gradient(135deg, rgba(78, 242, 255, 0.35), rgba(139, 125, 255, 0.38));
+      border-color: rgba(78, 242, 255, 0.55);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ef2ff;
+      box-shadow: 0 0 10px #4ef2ff;
+    }
+    body.hide-cursor { cursor: none; }
+  </style>
+</head>
+<body>
+  <div class="proj-stage" id="proj-stage">
+    <div class="proj-frame" id="proj-frame">
+      <canvas id="proj-gl-canvas"></canvas>
+      <canvas id="proj-label-canvas"></canvas>
+    </div>
+  </div>
+
+  <div class="proj-hud" id="proj-hud">
+    <span class="dot" id="proj-dot"></span>
+    <span style="font-size:12px; font-weight:600;" id="proj-status">Synced Output</span>
+    <button class="hud-btn hud-btn-primary" id="btn-proj-fullscreen">⛶ Fullscreen Projector</button>
+    <button class="hud-btn" id="btn-proj-grid">⊞ Test Grid</button>
+  </div>
+
+  <script defer src="./js/math.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/media.js"></script>
+  <script defer src="./js/sync.js"></script>
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/projector-app.js"></script>
+</body>
+</html>
